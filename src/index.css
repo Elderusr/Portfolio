@@ -2,8 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: 'Inter', sans-serif;
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
 }
 
 @keyframes shimmer {
@@ -15,6 +18,82 @@ body {
   }
 }
 
+@keyframes menuReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes loadBarSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+@keyframes fogDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.02);
+  }
+  50% {
+    transform: translate3d(-1.5%, -1%, 0) scale(1.05);
+  }
+}
+
 .animate-shimmer {
-  animation: shimmer 2s ease-in-out infinite;
+  animation: shimmer 2.4s ease-in-out infinite;
+}
+
+.animate-hud-enter {
+  animation: menuReveal 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-load-slide {
+  animation: loadBarSlide 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-fog-drift {
+  animation: fogDrift 26s ease-in-out infinite;
+}
+
+/* Subtle film grain overlay */
+.film-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+  background-size: 3px 3px;
+}
+
+/* Distressed painterly brush stroke mask for active menu item */
+.brush-highlight {
+  clip-path: polygon(
+    1% 12%, 7% 4%, 18% 9%, 34% 2%, 51% 7%, 68% 3%, 84% 8%, 97% 3%, 99% 26%,
+    96% 52%, 100% 76%, 95% 95%, 80% 90%, 62% 97%, 43% 91%, 24% 96%, 8% 90%, 2% 95%, 0% 68%, 2% 38%
+  );
+}
+
+/* Custom subtle monochrome scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(161, 167, 179, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(243, 244, 246, 0.55);
 }

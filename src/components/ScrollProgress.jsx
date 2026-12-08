@@ -15,8 +15,11 @@ export default function ScrollProgress() {
 
   useEffect(() => {
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    const rafId = requestAnimationFrame(handleScroll);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, [handleScroll]);
 
   const scrollToTop = () => {
@@ -25,9 +28,8 @@ export default function ScrollProgress() {
 
   return (
     <>
-      {/* Scroll Progress Bar - thin gradient line at top of viewport */}
       <div
-        className="fixed top-0 left-0 h-[3px] z-[60] bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 shadow-lg shadow-blue-500/20"
+        className="fixed top-0 left-0 h-[2px] z-[60] bg-gradient-to-r from-neutral-400 via-white to-red-400"
         style={{
           width: `${scrollProgress}%`,
           transition: 'width 50ms linear',
@@ -40,17 +42,16 @@ export default function ScrollProgress() {
         aria-label="Page scroll progress"
       />
 
-      {/* Back to Top Button */}
       <button
         onClick={scrollToTop}
         aria-label="Scroll to top"
-        className={`fixed bottom-8 right-8 z-50 w-12 h-12 flex items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/30 hover:shadow-blue-600/50 transition-all duration-300 ease-out ${
+        className={`fixed bottom-14 right-8 z-50 w-10 h-10 flex items-center justify-center bg-neutral-100 text-[#08090c] shadow-lg transition-all duration-300 ease-out brush-highlight ${
           showBackToTop
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-4 pointer-events-none'
         }`}
       >
-        <FaArrowUp className="w-4 h-4" />
+        <FaArrowUp className="w-3.5 h-3.5" />
       </button>
     </>
   );

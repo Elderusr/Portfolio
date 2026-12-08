@@ -1,89 +1,118 @@
 import { useState, useEffect } from 'react';
-import { FaArrowDown, FaDownload } from 'react-icons/fa';
-import { SiNestjs, SiExpress, SiTypescript, SiJavascript } from 'react-icons/si';
-import { FaDocker, FaReact } from 'react-icons/fa';
-import ParticlesBackground from './ParticlesBackground';
+import PropTypes from 'prop-types';
+import { FaArrowRight, FaDownload } from 'react-icons/fa';
+import { PROFILE } from '../data/portfolioData';
+import Avatar3DStage from './Avatar3DStage';
 
-const ROLES = ['Backend Developer', 'Node.js Specialist', 'API Architect', 'Problem Solver'];
-
-export default function Hero({ scrollToSection }) {
+export default function Hero({ onNavigate, isMenuMode, onAvatarPulse }) {
   const [roleIndex, setRoleIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => {
       setIsAnimating(true);
-      setTimeout(() => {
-        setRoleIndex((prev) => (prev + 1) % ROLES.length);
+      const t = setTimeout(() => {
+        setRoleIndex((prev) => (prev + 1) % PROFILE.roles.length);
         setIsAnimating(false);
-      }, 400);
-    }, 3000);
+      }, 280);
+      return () => clearTimeout(t);
+    }, 3200);
     return () => clearInterval(interval);
   }, []);
 
   return (
-    <section id="hero" className="relative pt-32 pb-20 px-6 min-h-screen flex items-center overflow-hidden">
-      {/* Animated particle background */}
-      <ParticlesBackground count={70} />
+    <section
+      id="hero"
+      className={`relative ${
+        isMenuMode
+          ? 'min-h-[calc(100vh-7.5rem)] flex flex-col justify-center py-4'
+          : 'py-10 sm:py-16'
+      }`}
+    >
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-center">
+        {/* Briefing Card (Left / Bottom) */}
+        <div className="xl:col-span-6 order-2 xl:order-1 bg-[#08090c]/88 border border-white/10 backdrop-blur-md p-6 sm:p-8 shadow-2xl shadow-black/70">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5 mb-5">
+            <span
+              className={`font-mono text-xs tracking-[0.2em] uppercase text-red-400/90 transition-all duration-300 ${
+                isAnimating ? 'opacity-0 -translate-y-1' : 'opacity-100 translate-y-0'
+              }`}
+            >
+              {PROFILE.roles[roleIndex]}
+            </span>
+            <span className="font-mono text-[11px] tracking-[0.16em] text-neutral-400 uppercase">
+              B.Sc. Comp Eng (2:1)
+            </span>
+          </div>
 
-      {/* Gradient overlay for readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/30 dark:via-gray-950/30 to-white dark:to-gray-950 pointer-events-none" />
+          <h2 className="font-stencil text-3xl sm:text-4xl tracking-[0.06em] text-neutral-100 mb-3">
+            {PROFILE.name}
+          </h2>
 
-      <div className="max-w-4xl mx-auto text-center relative z-10" data-aos="fade-up">
-        <div className="inline-block mb-4">
-          <span className={`text-sm font-mono text-blue-600 dark:text-blue-400 tracking-widest uppercase bg-blue-50 dark:bg-blue-950/50 px-4 py-1.5 rounded-full border border-blue-200 dark:border-blue-900 transition-all duration-400 inline-block ${isAnimating ? 'opacity-0 -translate-y-2 scale-95' : 'opacity-100 translate-y-0 scale-100'}`}>
-            {ROLES[roleIndex]}
-          </span>
+          <p className="text-sm sm:text-base text-neutral-300 leading-relaxed mb-6 font-light">
+            {PROFILE.summary}
+          </p>
+
+          {/* Minimal Stat Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6 font-mono text-xs">
+            <div className="border-l-2 border-white/40 pl-3 py-0.5">
+              <p className="text-neutral-500 text-[10px] uppercase tracking-widest">Backend</p>
+              <p className="text-neutral-200 mt-0.5">Node · NestJS · TS</p>
+            </div>
+            <div className="border-l-2 border-red-500/70 pl-3 py-0.5">
+              <p className="text-neutral-500 text-[10px] uppercase tracking-widest">SOC / Sec</p>
+              <p className="text-neutral-200 mt-0.5">Wazuh · MITRE ATT&amp;CK</p>
+            </div>
+            <div className="border-l-2 border-white/20 pl-3 py-0.5 col-span-2 sm:col-span-1">
+              <p className="text-neutral-500 text-[10px] uppercase tracking-widest">Data Layer</p>
+              <p className="text-neutral-200 mt-0.5">PostgreSQL · Redis</p>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={() => onNavigate('projects')}
+              className="px-5 py-2.5 bg-neutral-100 hover:bg-white text-[#08090c] font-sans text-xs font-bold tracking-[0.18em] uppercase flex items-center gap-2 transition-all brush-highlight"
+            >
+              <span>Explore Projects</span>
+              <FaArrowRight className="w-3 h-3" />
+            </button>
+
+            <button
+              onClick={() => onNavigate('experience')}
+              className="px-5 py-2.5 border border-white/20 hover:border-white/50 text-neutral-200 hover:text-white font-sans text-xs font-medium tracking-[0.18em] uppercase transition-all"
+            >
+              Experience
+            </button>
+
+            <a
+              href={PROFILE.cvUrl}
+              download={PROFILE.cvFilename}
+              className="px-5 py-2.5 border border-red-500/35 hover:border-red-400/70 text-red-300 hover:text-red-200 font-sans text-xs font-medium tracking-[0.18em] uppercase flex items-center gap-2 transition-all"
+            >
+              <FaDownload className="w-3 h-3" />
+              <span>Download CV</span>
+            </a>
+          </div>
         </div>
 
-        <h1 className="text-5xl md:text-7xl lg:text-8xl font-black mb-6 leading-tight">
-          <span className="bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600 bg-clip-text text-transparent">
-            Emmanuel
-          </span>{' '}
-          <span className="text-gray-900 dark:text-white">YAHI</span>
-        </h1>
-
-        <p className="text-lg md:text-xl text-gray-500 dark:text-gray-400 mb-8 max-w-2xl mx-auto leading-relaxed font-light">
-          Building scalable, efficient, and robust backend systems with{' '}
-          <span className="text-blue-600 dark:text-blue-400 font-medium">Node.js</span>,{' '}
-          <span className="text-red-500 font-medium">NestJS</span>, and{' '}
-          <span className="text-blue-500 font-medium">TypeScript</span>.
-          Passionate about creating reliable APIs and solving complex technical challenges.
-        </p>
-
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-          <button
-            onClick={() => scrollToSection('projects')}
-            className="group bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all duration-300 shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 hover:-translate-y-0.5"
-          >
-            View Projects <FaArrowDown className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
-          </button>
-          <a
-            href="/emmanuel-CV.pdf"
-            download
-            className="group border border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 px-8 py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all duration-300 hover:-translate-y-0.5"
-          >
-            Download CV <FaDownload className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
-          </a>
-        </div>
-
-        <div className="flex flex-wrap justify-center items-center gap-6 text-gray-400 dark:text-gray-500">
-          <SiJavascript className="w-8 h-8 hover:text-yellow-400 transition-colors cursor-pointer hover:scale-110 transition-transform" title="JavaScript" />
-          <SiNestjs className="w-8 h-8 hover:text-red-500 transition-colors cursor-pointer hover:scale-110 transition-transform" title="NestJS" />
-          <SiExpress className="w-8 h-8 hover:text-gray-800 dark:hover:text-white transition-colors cursor-pointer hover:scale-110 transition-transform" title="Express" />
-          <SiTypescript className="w-8 h-8 hover:text-blue-500 transition-colors cursor-pointer hover:scale-110 transition-transform" title="TypeScript" />
-          <FaDocker className="w-8 h-8 hover:text-blue-400 transition-colors cursor-pointer hover:scale-110 transition-transform" title="Docker" />
-          <FaReact className="w-8 h-8 hover:text-cyan-400 transition-colors cursor-pointer hover:scale-110 transition-transform" title="React" />
-        </div>
-
-        {/* Scroll indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-gray-400 dark:text-gray-600 animate-bounce">
-          <span className="text-xs tracking-widest uppercase font-mono">Scroll</span>
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-          </svg>
+        {/* Interactive 3D Pixel Avatar Stage (Right / Top) */}
+        <div className="xl:col-span-6 order-1 xl:order-2 flex flex-col items-center justify-center">
+          <div className="w-full h-[310px] sm:h-[390px] lg:h-[460px] relative">
+            <Avatar3DStage interactive={true} dimmed={false} onPulse={onAvatarPulse} />
+          </div>
+          <p className="font-mono text-[10px] tracking-[0.22em] text-neutral-500 uppercase mt-2 select-none">
+            [DRAG TO ORBIT 3D &nbsp;&middot;&nbsp; CLICK TO SCAN]
+          </p>
         </div>
       </div>
     </section>
   );
 }
+
+Hero.propTypes = {
+  onNavigate: PropTypes.func.isRequired,
+  isMenuMode: PropTypes.bool,
+  onAvatarPulse: PropTypes.func,
+};

@@ -1,46 +1,71 @@
-const experiences = [
-  {
-    title: 'Tech Support',
-    company: 'Transcorp Hilton',
-    location: 'Abuja, Nigeria',
-    period: 'Jul 2024 - Jan 2025',
-    highlights: [
-      'Customer Support: Delivered prompt, empathetic assistance via phone, consistently enhancing customer satisfaction and resolving inquiries efficiently.',
-      'Technical Troubleshooting: Applied analytical and problem-solving skills to diagnose and resolve complex hardware, software, and network issues, ensuring minimal downtime and efficient operations.',
-    ],
-  },
-];
+import { FaMapMarkerAlt, FaCalendarAlt } from 'react-icons/fa';
+import { EXPERIENCES } from '../data/portfolioData';
 
 export default function Experience() {
   return (
-    <section id="experience" className="py-20 px-6 bg-gray-50 dark:bg-gray-900/50">
-      <div className="max-w-4xl mx-auto">
-        <h2 className="text-4xl font-bold mb-12 text-center" data-aos="fade-up">Experience</h2>
+    <section id="experience" className="py-4 sm:py-6">
+      <div className="mb-6 border-b border-white/10 pb-4 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-red-400/85">
+            Chapter 02 // Field History
+          </span>
+          <h2 className="font-stencil text-3xl sm:text-4xl tracking-[0.06em] text-neutral-100 mt-1">
+            EXPERIENCE
+          </h2>
+        </div>
+        <span className="font-mono text-xs tracking-[0.16em] text-neutral-400 uppercase">
+          {EXPERIENCES.length} Records
+        </span>
+      </div>
 
-        <div className="relative">
-          <div className="absolute left-0 md:left-8 top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-800" />
+      <div className="space-y-5">
+        {EXPERIENCES.map((exp) => (
+          <div
+            key={exp.id}
+            className="bg-[#08090c]/80 border border-white/10 hover:border-white/25 backdrop-blur-md p-6 transition-all duration-300 shadow-xl shadow-black/40"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
+              <div>
+                <div className="flex items-center gap-2.5 mb-1.5 font-mono text-[11px] tracking-[0.16em]">
+                  <span className="px-2 py-0.5 bg-neutral-100 text-[#08090c] font-bold">
+                    {exp.code}
+                  </span>
+                  <span className="text-red-400/90 uppercase">{exp.status}</span>
+                </div>
+                <h3 className="text-xl font-bold tracking-wide text-neutral-100 uppercase">
+                  {exp.title}
+                </h3>
+                <p className="text-sm font-medium text-neutral-300 mt-0.5">
+                  {exp.company}
+                </p>
+              </div>
 
-          {experiences.map((exp, i) => (
-            <div key={i} className="relative pl-8 md:pl-20 pb-12" data-aos="fade-up" data-aos-delay={i * 100}>
-              <div className="absolute left-0 md:left-8 w-4 h-4 bg-blue-600 rounded-full -translate-x-1.5" />
-
-              <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg p-6">
-                <h3 className="text-2xl font-bold mb-2">{exp.title}</h3>
-                <p className="text-gray-500 dark:text-gray-400 mb-1">{exp.company} &bull; {exp.location}</p>
-                <p className="text-sm text-gray-400 dark:text-gray-500 mb-4">{exp.period}</p>
-
-                <ul className="space-y-3 text-gray-500 dark:text-gray-400">
-                  {exp.highlights.map((h, j) => (
-                    <li key={j} className="flex gap-3">
-                      <span className="text-blue-600 mt-1">&bull;</span>
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="text-left sm:text-right font-mono text-xs text-neutral-400 space-y-1">
+                <p className="flex items-center sm:justify-end gap-2">
+                  <FaCalendarAlt className="w-3 h-3 text-neutral-500" />
+                  <span>{exp.period}</span>
+                </p>
+                <p className="flex items-center sm:justify-end gap-2">
+                  <FaMapMarkerAlt className="w-3 h-3 text-neutral-500" />
+                  <span>{exp.location}</span>
+                </p>
               </div>
             </div>
-          ))}
-        </div>
+
+            <div className="mb-4 inline-block font-mono text-[11px] tracking-[0.14em] uppercase px-3 py-1 bg-white/5 border border-white/10 text-neutral-300">
+              {exp.impactMetric}
+            </div>
+
+            <ul className="space-y-2.5 text-sm text-neutral-300 font-light">
+              {exp.highlights.map((item, j) => (
+                <li key={j} className="flex items-start gap-3">
+                  <span className="w-1.5 h-1.5 bg-red-500/80 mt-2 shrink-0" />
+                  <span className="leading-relaxed">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </section>
   );

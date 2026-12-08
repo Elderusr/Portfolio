@@ -1,7 +1,66 @@
 import { useEffect, useRef, useContext } from 'react';
+import PropTypes from 'prop-types';
 import ThemeContext from '../ThemeContext';
 
-export default function ParticlesBackground({ count = 60 }) {
+class DustParticle {
+  constructor(width, height) {
+    this.width = width;
+    this.height = height;
+    this.reset(true);
+  }
+
+  setBounds(width, height) {
+    this.width = width;
+    this.height = height;
+  }
+
+  reset(initial = false) {
+    this.x = Math.random() * this.width;
+    this.y = initial ? Math.random() * this.height : this.height + 10;
+    this.size = Math.random() * 1.8 + 0.4;
+    this.speedX = (Math.random() - 0.45) * 0.28;
+    this.speedY = -(Math.random() * 0.25 + 0.08);
+    this.opacity = Math.random() * 0.38 + 0.08;
+    this.isEmber = Math.random() < 0.14;
+  }
+
+  update(mouse) {
+    this.x += this.speedX;
+    this.y += this.speedY;
+
+    if (this.x > this.width + 10) this.x = -10;
+    if (this.x < -10) this.x = this.width + 10;
+    if (this.y < -10) this.reset(false);
+
+    if (mouse.x !== null) {
+      const dx = mouse.x - this.x;
+      const dy = mouse.y - this.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < mouse.radius) {
+        const force = (mouse.radius - dist) / mouse.radius;
+        this.x -= dx * force * 0.012;
+        this.y -= dy * force * 0.012;
+      }
+    }
+  }
+
+  draw(ctx, isDark) {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    if (this.isEmber) {
+      ctx.fillStyle = isDark
+        ? `rgba(220, 38, 38, ${this.opacity * 0.65})`
+        : `rgba(185, 28, 28, ${this.opacity * 0.45})`;
+    } else {
+      ctx.fillStyle = isDark
+        ? `rgba(229, 231, 235, ${this.opacity})`
+        : `rgba(31, 41, 55, ${this.opacity * 0.5})`;
+    }
+    ctx.fill();
+  }
+}
+
+export default function ParticlesBackground({ count = 48 }) {
   const canvasRef = useRef(null);
   const { theme } = useContext(ThemeContext);
 
@@ -12,107 +71,28 @@ export default function ParticlesBackground({ count = 60 }) {
     const ctx = canvas.getContext('2d');
     let animationId;
     let particles = [];
-    let mouse = { x: null, y: null, radius: 120 };
+    const mouse = { x: null, y: null, radius: 130 };
 
     const resize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      particles.forEach((p) => p.setBounds(canvas.width, canvas.height));
     };
-
-    const getColors = () => {
-      const isDark = theme === 'dark';
-      return {
-        particle: isDark ? '59, 130, 246' : '59, 130, 246', // blue-500
-        line: isDark ? '59, 130, 246' : '96, 165, 250',     // blue-500 / blue-400
-        glow: isDark ? '99, 102, 241' : '139, 92, 246',     // indigo
-      };
-    };
-
-    class Particle {
-      constructor() {
-        this.reset();
-      }
-
-      reset() {
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height;
-        this.size = Math.random() * 2.5 + 0.5;
-        this.speedX = (Math.random() - 0.5) * 0.5;
-        this.speedY = (Math.random() - 0.5) * 0.5;
-        this.opacity = Math.random() * 0.5 + 0.2;
-      }
-
-      update() {
-        this.x += this.speedX;
-        this.y += this.speedY;
-
-        if (this.x > canvas.width || this.x < 0) this.speedX *= -1;
-        if (this.y > canvas.height || this.y < 0) this.speedY *= -1;
-
-        // Mouse interaction
-        if (mouse.x !== null) {
-          const dx = mouse.x - this.x;
-          const dy = mouse.y - this.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < mouse.radius) {
-            const force = (mouse.radius - dist) / mouse.radius;
-            this.x -= dx * force * 0.02;
-            this.y -= dy * force * 0.02;
-          }
-        }
-      }
-
-      draw() {
-        const colors = getColors();
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${colors.particle}, ${this.opacity * 0.8})`;
-        ctx.fill();
-
-        // Subtle glow
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size * 3, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${colors.glow}, ${this.opacity * 0.08})`;
-        ctx.fill();
-      }
-    }
 
     const init = () => {
       particles = [];
       for (let i = 0; i < count; i++) {
-        particles.push(new Particle());
-      }
-    };
-
-    const connect = () => {
-      const colors = getColors();
-      const maxDist = 120;
-      for (let a = 0; a < particles.length; a++) {
-        for (let b = a + 1; b < particles.length; b++) {
-          const dx = particles[a].x - particles[b].x;
-          const dy = particles[a].y - particles[b].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-
-          if (dist < maxDist) {
-            const opacity = (1 - dist / maxDist) * 0.25;
-            ctx.beginPath();
-            ctx.strokeStyle = `rgba(${colors.line}, ${opacity})`;
-            ctx.lineWidth = 0.8;
-            ctx.moveTo(particles[a].x, particles[a].y);
-            ctx.lineTo(particles[b].x, particles[b].y);
-            ctx.stroke();
-          }
-        }
+        particles.push(new DustParticle(canvas.width, canvas.height));
       }
     };
 
     const animate = () => {
+      const isDark = theme === 'dark';
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       particles.forEach((p) => {
-        p.update();
-        p.draw();
+        p.update(mouse);
+        p.draw(ctx, isDark);
       });
-      connect();
       animationId = requestAnimationFrame(animate);
     };
 
@@ -150,3 +130,7 @@ export default function ParticlesBackground({ count = 60 }) {
     />
   );
 }
+
+ParticlesBackground.propTypes = {
+  count: PropTypes.number,
+};
