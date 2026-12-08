@@ -18,7 +18,9 @@ export default function Portfolio() {
   const { theme } = useContext(ThemeContext);
   const [booting, setBooting] = useState(true);
   const [activeSection, setActiveSection] = useState('hero');
-  const [viewMode, setViewMode] = useState('menu');
+  const [viewMode, setViewMode] = useState(() =>
+    window.matchMedia('(max-width: 1023px)').matches ? 'scroll' : 'menu'
+  );
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [sfxEnabled, setSfxEnabled] = useState(false);
   const transitionTimerRef = useRef(null);
@@ -60,6 +62,42 @@ export default function Portfolio() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (viewMode !== 'scroll') return;
+
+    let frameId = null;
+    const updateActiveSection = () => {
+      frameId = null;
+      const readingLine = window.innerHeight * 0.35;
+      let sectionAtReadingLine = MENU_SECTIONS[0].id;
+
+      for (const section of MENU_SECTIONS) {
+        const element = document.getElementById(section.id);
+        if (element && element.getBoundingClientRect().top <= readingLine) {
+          sectionAtReadingLine = section.id;
+        }
+      }
+
+      setActiveSection(sectionAtReadingLine);
+    };
+
+    const scheduleUpdate = () => {
+      if (frameId === null) {
+        frameId = requestAnimationFrame(updateActiveSection);
+      }
+    };
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    scheduleUpdate();
+
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (frameId !== null) cancelAnimationFrame(frameId);
+    };
+  }, [viewMode]);
 
   // Keyboard navigation: 1-6 jump, ArrowUp/ArrowDown cycle, Escape returns to Overview
   useEffect(() => {
@@ -113,7 +151,7 @@ export default function Portfolio() {
 
     setIsTransitioning(false);
     setActiveSection('hero');
-    setViewMode('menu');
+    setViewMode(window.matchMedia('(max-width: 1023px)').matches ? 'scroll' : 'menu');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setBooting(true);
   };
@@ -203,7 +241,7 @@ export default function Portfolio() {
           />
 
           {viewMode === 'menu' ? (
-            <main className="flex-1 min-w-0 lg:ml-[330px] xl:ml-[375px] relative flex flex-col justify-between px-5 sm:px-10 lg:pl-20 lg:pr-12 pt-6 pb-16">
+            <main className="flex-1 min-w-0 lg:ml-[330px] xl:ml-[375px] relative flex flex-col justify-between px-5 sm:px-10 lg:pl-20 lg:pr-12 pt-28 lg:pt-6 pb-16">
               {/* Ultra-thin transition loading line */}
               <div className="h-[2px] w-full bg-white/5 overflow-hidden mb-4">
                 {isTransitioning && (
@@ -240,7 +278,7 @@ export default function Portfolio() {
               </div>
             </main>
           ) : (
-            <main className="flex-1 min-w-0 lg:ml-[330px] xl:ml-[375px] px-5 sm:px-10 lg:pl-20 lg:pr-12 py-10 space-y-12">
+            <main className="flex-1 min-w-0 lg:ml-[330px] xl:ml-[375px] px-5 sm:px-10 lg:pl-20 lg:pr-12 pt-28 lg:pt-10 pb-10 space-y-12">
               <Hero
                 onNavigate={navigateToSection}
                 isMenuMode={false}

@@ -29,9 +29,9 @@ export default function Hero({ onNavigate, isMenuMode, onAvatarPulse }) {
           : 'py-10 sm:py-16'
       }`}
     >
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-center">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-8 items-center">
         {/* Briefing Card (Left / Bottom) */}
-        <div className="xl:col-span-6 order-2 xl:order-1 bg-[#08090c]/88 border border-white/10 backdrop-blur-md p-6 sm:p-8 shadow-2xl shadow-black/70">
+        <div className="xl:col-span-6 order-1 xl:order-1 bg-[#08090c]/88 border border-white/10 backdrop-blur-md p-5 sm:p-8 shadow-2xl shadow-black/70">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5 mb-5">
             <span
               className={`font-mono text-xs tracking-[0.2em] uppercase text-red-400/90 transition-all duration-300 ${
@@ -98,8 +98,8 @@ export default function Hero({ onNavigate, isMenuMode, onAvatarPulse }) {
         </div>
 
         {/* Interactive 3D Pixel Avatar Stage (Right / Top) */}
-        <div className="xl:col-span-6 order-1 xl:order-2 flex flex-col items-center justify-center">
-          <div className="w-full h-[310px] sm:h-[390px] lg:h-[460px] relative">
+        <div className="xl:col-span-6 order-2 xl:order-2 flex flex-col items-center justify-center">
+          <div className="w-full h-[220px] sm:h-[390px] lg:h-[460px] relative">
             <Avatar3DStage interactive={true} dimmed={false} onPulse={onAvatarPulse} />
           </div>
           <p className="font-mono text-[10px] tracking-[0.22em] text-neutral-500 uppercase mt-2 select-none">

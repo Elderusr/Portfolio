@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import PropTypes from 'prop-types';
-import { FaDownload, FaVolumeUp, FaVolumeMute, FaRedoAlt, FaStream, FaGamepad } from 'react-icons/fa';
+import { FaBars, FaDownload, FaVolumeUp, FaVolumeMute, FaRedoAlt, FaStream, FaGamepad, FaTimes } from 'react-icons/fa';
 import { MENU_SECTIONS, PROFILE } from '../data/portfolioData';
 
 export default function GameMenuSidebar({
@@ -12,6 +13,13 @@ export default function GameMenuSidebar({
   onToggleSfx,
   onReplayBoot,
 }) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const selectMobileSection = (sectionId) => {
+    onSelectSection(sectionId);
+    setMobileMenuOpen(false);
+  };
+
   return (
     <>
       {/* Desktop Fixed Left Shadow Panel with Torn Smoky Divider */}
@@ -135,48 +143,93 @@ export default function GameMenuSidebar({
         </div>
       </aside>
 
-      {/* Mobile / Tablet Compact Header & Menu Strip */}
-      <div className="lg:hidden sticky top-0 z-40 bg-[#08090c]/95 backdrop-blur-md border-b border-white/10 text-neutral-100">
-        <div className="px-4 py-3 flex items-center justify-between gap-3">
-          <button onClick={() => onSelectSection('hero')} className="text-left shrink-0">
-            <span className="relative z-30 isolate font-stencil text-2xl tracking-[0.06em] text-white whitespace-nowrap">EMMANUEL</span>
-          </button>
-
-          <div className="flex items-center gap-2 font-mono text-[11px]">
+      {/* Mobile / Tablet Floating Glass Navigation */}
+      <div className="lg:hidden fixed top-3 inset-x-3 z-50 text-neutral-100">
+        <div className="relative rounded-2xl border border-white/15 bg-[#111317]/75 shadow-[0_16px_48px_rgba(0,0,0,0.42)] backdrop-blur-2xl">
+          <div className="flex min-h-[60px] items-center justify-between gap-2 px-3">
             <button
-              onClick={onToggleViewMode}
-              className="px-2.5 py-1 border border-white/15 text-neutral-300 hover:text-white uppercase"
+              onClick={() => selectMobileSection('hero')}
+              aria-label="Go to overview"
+              className="flex min-h-11 shrink-0 items-center text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"
             >
-              {viewMode === 'menu' ? 'Menu' : 'Scroll'}
+              <span className="font-stencil text-2xl tracking-[0.06em] text-white whitespace-nowrap">EMMANUEL</span>
             </button>
-            <a
-              href={PROFILE.cvUrl}
-              download={PROFILE.cvFilename}
-              className="px-2.5 py-1 bg-neutral-100 text-[#08090c] font-bold uppercase flex items-center gap-1.5 brush-highlight"
-            >
-              <FaDownload className="w-2.5 h-2.5" />
-              <span>CV</span>
-            </a>
-          </div>
-        </div>
 
-        <div className="px-3 pb-2.5 flex items-center gap-1.5 overflow-x-auto">
-          {MENU_SECTIONS.map((section) => {
-            const isActive = activeSection === section.id;
-            return (
-              <button
-                key={section.id}
-                onClick={() => onSelectSection(section.id)}
-                className={`px-3 py-1.5 font-sans text-xs tracking-[0.14em] uppercase whitespace-nowrap transition-all ${
-                  isActive
-                    ? 'bg-neutral-100 text-[#08090c] font-bold brush-highlight'
-                    : 'text-neutral-400 hover:text-white'
-                }`}
+            <div className="flex items-center gap-2">
+              <a
+                href={PROFILE.cvUrl}
+                download={PROFILE.cvFilename}
+                aria-label="Download CV"
+                className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3 font-mono text-[11px] font-semibold uppercase text-white transition-colors hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"
               >
-                {section.label}
+                <FaDownload className="w-3 h-3" />
+                <span>CV</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((open) => !open)}
+                aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-section-menu"
+                className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"
+              >
+                {mobileMenuOpen ? <FaTimes className="w-4 h-4" /> : <FaBars className="w-4 h-4" />}
               </button>
-            );
-          })}
+            </div>
+          </div>
+
+          {mobileMenuOpen && (
+            <div id="mobile-section-menu" className="absolute inset-x-0 top-[calc(100%+0.5rem)] overflow-hidden rounded-2xl border border-white/15 bg-[#111317]/90 shadow-[0_16px_48px_rgba(0,0,0,0.5)] backdrop-blur-2xl">
+              <nav className="max-h-[60vh] overflow-y-auto p-2" aria-label="Section navigation">
+                {MENU_SECTIONS.map((section) => {
+                  const isActive = activeSection === section.id;
+                  return (
+                    <button
+                      key={section.id}
+                      onClick={() => selectMobileSection(section.id)}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`flex min-h-11 w-full items-center rounded-xl px-4 text-left font-sans text-sm tracking-[0.14em] uppercase transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400 ${
+                        isActive ? 'bg-white/15 text-white' : 'text-neutral-300 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      {section.label}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              <div className="grid grid-cols-3 gap-1 border-t border-white/10 p-2 font-mono text-[10px] uppercase tracking-wider">
+                <button
+                  onClick={() => {
+                    onToggleViewMode();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl text-neutral-300 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"
+                >
+                  {viewMode === 'menu' ? <FaStream className="w-3 h-3" /> : <FaGamepad className="w-3 h-3" />}
+                  {viewMode === 'menu' ? 'Scroll' : 'Menu'}
+                </button>
+                <button
+                  onClick={onToggleSfx}
+                  aria-label={sfxEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl text-neutral-300 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"
+                >
+                  {sfxEnabled ? <FaVolumeUp className="w-3 h-3" /> : <FaVolumeMute className="w-3 h-3" />}
+                  SFX {sfxEnabled ? 'On' : 'Off'}
+                </button>
+                <button
+                  onClick={() => {
+                    onReplayBoot();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl text-neutral-300 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"
+                >
+                  <FaRedoAlt className="w-3 h-3" />
+                  Boot
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </>
